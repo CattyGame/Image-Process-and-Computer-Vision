@@ -1,0 +1,69 @@
+{
+  "criterion": "first sampled macro CER > 0.50; not necessarily persistent failure",
+  "threshold": 0.5,
+  "results": [
+    {
+      "axis": "glare_gain",
+      "method": "baseline",
+      "status": "first_crossing",
+      "value": 1.0,
+      "macro_cer": 0.5625
+    },
+    {
+      "axis": "glare_gain",
+      "method": "P_full",
+      "status": "fails_at_first_level",
+      "value": 0.0,
+      "macro_cer": 0.875
+    },
+    {
+      "axis": "glare_gain",
+      "method": "P_no_homo",
+      "status": "fails_at_first_level",
+      "value": 0.0,
+      "macro_cer": 0.80078125
+    },
+    {
+      "axis": "shadow_factor",
+      "method": "baseline",
+      "status": "first_crossing",
+      "value": 0.5,
+      "macro_cer": 0.71484375
+    },
+    {
+      "axis": "shadow_factor",
+      "method": "P_full",
+      "status": "fails_at_first_level",
+      "value": 1.0,
+      "macro_cer": 0.875
+    },
+    {
+      "axis": "shadow_factor",
+      "method": "P_no_homo",
+      "status": "fails_at_first_level",
+      "value": 1.0,
+      "macro_cer": 0.80078125
+    },
+    {
+      "axis": "shadow_edge_px",
+      "method": "baseline",
+      "status": "fails_at_first_level",
+      "value": 40.0,
+      "macro_cer": 0.76953125
+    },
+    {
+      "axis": "shadow_edge_px",
+      "method": "P_full",
+      "status": "fails_at_first_level",
+      "value": 40.0,
+      "macro_cer": 0.85546875
+    },
+    {
+      "axis": "shadow_edge_px",
+      "method": "P_no_homo",
+      "status": "fails_at_first_level",
+      "value": 40.0,
+      "macro_cer": 0.78125
+    }
+  ]
+}

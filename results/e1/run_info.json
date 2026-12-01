@@ -1,0 +1,15 @@
+{
+  "python": "3.14.3",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "opencv": "5.0.0",
+  "numpy": "2.5.4",
+  "pandas": "3.1.2",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "git_commit": "a1159cbe1007105c968f9e09ee77cffd99430824",
+  "manifest_sha256": "d9eca05b59fb0f3497bab50987a569034267392a7c69f59c706ca3ae1e3bf445",
+  "ocr_language": "eng",
+  "psm": 7,
+  "primary_metric": "macro_cer",
+  "control_selection": "first 4 sorted filenames per Dev stratum",
+  "shadow": "left-to-right linear ramp, alpha 0/0.2/0.4/0.6"
+}
