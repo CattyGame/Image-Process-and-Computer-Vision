@@ -22,3 +22,7 @@ __pycache__/
 !/results/e1_kaggle/kaggle_test_car_8_1.png
 !/results/e1_kaggle/kaggle_test_car_570_1.png
 !/results/e1_kaggle/kaggle_test_car_84_1.png
+
+# Shared dataset
+/data/images/
+/archive.zip

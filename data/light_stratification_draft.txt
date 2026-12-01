@@ -1,5 +1,0 @@
-PHÂN TẦNG E1 SƠ BỘ (không thay thế tài liệu TV2)
-Giữ tầng quan sát ban đầu của TV2: nhẹ = tương đối đều; trung bình = có bóng/phản chiếu; nặng = lóa, bóng hoặc thiếu sáng nghiêm trọng. Chưa có ngưỡng định lượng được xác nhận.
-Đo trên crop: mean, std, gap_3x3 = max - min của trung bình 9 ô. Chỉ dùng mô tả, vì chữ/nền và viền cũng ảnh hưởng; không tự đặt ngưỡng sau khi xem OCR.
-Dev: 5 ảnh, 6 vùng. Test sơ bộ: 7 ảnh, 7 vùng (nhẹ 2, trung bình 2, nặng 3). Cùng ảnh số 5 giữ cả hai vùng ở Dev. Tất cả ảnh từng dùng Pilot; không độc lập với quá trình phát triển trước đây.
-Nhãn 28 HOLDCOM, 29 FBC9905 đọc sơ bộ bằng mắt, cần TV2 xác nhận. Ảnh 8, 9, 25 và biển đầu ảnh 5 không chấm vì không chắc nhãn. Bản ghi tải xuống.jfif được lưu riêng do không có ảnh. Nguồn Internet chưa xác minh URL/giấy phép.

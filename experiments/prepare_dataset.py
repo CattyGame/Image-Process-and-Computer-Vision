@@ -48,17 +48,17 @@ def prepare(archive):
                 level = 'nhẹ' if r.gap <= low else 'trung bình' if r.gap <= high else 'nặng'
                 folder = {'nhẹ':'nhe','trung bình':'trung_binh','nặng':'nang'}[level]
                 name = 'kaggle_' + split + '_' + Path(r.path).name
-                dest = ROOT / 'data/kaggle_e1' / split / folder / name
+                dest = ROOT / 'data/images' / split / folder / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(z.read(PREFIX + r.path))
                 rows.append(dict(filename=name, split=split, illumination_level=level,
                                  ground_truth=r.ground_truth, source=SOURCE, original_path=r.path,
                                  brightness_gap=r.gap, width=r.width, height=r.height,
-                                 sha256=r.sha256, image_path=str(dest.relative_to(ROOT))))
+                                 sha256=r.sha256, image_path=dest.relative_to(ROOT).as_posix()))
         metadata = pd.DataFrame(rows)
-        metadata.to_csv(ROOT/'data/kaggle_e1_metadata.csv', index=False, encoding='utf-8-sig')
+        metadata.to_csv(ROOT/'data/metadata.csv', index=False, encoding='utf-8-sig')
         metadata[['filename']].assign(plate=1,x1=0,y1=0,x2=1,y2=1,lines=1).to_csv(ROOT/'experiments/e1_samples_kaggle.csv',index=False)
-        (ROOT/'data/kaggle_e1_thresholds.txt').write_text(f'Dev tertiles: {low:.6f}, {high:.6f}\n',encoding='utf-8')
+        (ROOT/'data/illumination_thresholds.txt').write_text(f'Dev tertiles: {low:.6f}, {high:.6f}\n',encoding='utf-8')
         print(metadata.groupby(['split','illumination_level']).size())
 
 
