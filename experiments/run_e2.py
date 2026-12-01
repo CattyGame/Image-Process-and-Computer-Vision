@@ -84,7 +84,7 @@ def count_char_like(binary: np.ndarray) -> tuple[int, float]:
 
 
 def load_dev():
-    items = []
+    items, levels = [], {}
     with open(LABEL_CSV, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             path = os.path.join(DEV_DIR, row["filename"].strip())
@@ -96,7 +96,21 @@ def load_dev():
                 c for c in row["ground_truth"].upper() if c.isalnum()
             )
             items.append((row["filename"].strip(), img, gt))
-    return items
+            levels[row["filename"].strip()] = row.get(
+                "illumination_level", "").strip()
+    return items, levels
+
+
+def pick_figure_items(items, levels, per_level=2):
+    """Chọn tối đa per_level ảnh mỗi tầng sáng để vẽ hình minh họa."""
+    seen = {}
+    picked = []
+    for name, img, gt in items:
+        lvl = levels.get(name, "")
+        if seen.get(lvl, 0) < per_level:
+            picked.append((name, img, gt))
+            seen[lvl] = seen.get(lvl, 0) + 1
+    return picked
 
 
 def run_all(items, params):
@@ -137,8 +151,12 @@ def save_strip_fig(name, out, path):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    items = load_dev()
+    items, levels = load_dev()
     print(f"Dev: {len(items)} anh")
+    fig_items = pick_figure_items(items, levels)
+    fig_names = {n for n, _, _ in fig_items}
+    print(f"Minh hoa: {len(fig_items)} anh "
+          f"({', '.join(n for n, _, _ in fig_items)})")
 
     rows = []
     best_by_sweep = {}
@@ -157,8 +175,8 @@ def main():
             print(f"  {sweep}={v}: mean_eta={mean_eta:.4f}")
         best_v = values[int(np.argmax(etas_each))]
         best_by_sweep[sweep] = best_v
-        # Ảnh so sánh cho từng ảnh Dev trong lần quét này
-        for name, _, _ in items:
+        # Ảnh so sánh cho ảnh minh họa trong lần quét này
+        for name, _, _ in fig_items:
             per_img_outs = [outs_each[i][name][0] for i in range(len(values))]
             per_img_etas = [outs_each[i][name][1] for i in range(len(values))]
             safe = "".join(c if c.isalnum() else "_" for c in name)
@@ -188,6 +206,8 @@ def main():
                                if k != "tile_grid_size"}
                        | {"tile_grid_size": tuple(DEFAULTS["tile_grid_size"])})
     for name, (out, eta, n_cc, fg, n_exp) in res_best.items():
+        if name not in fig_names:
+            continue
         safe = "".join(c if c.isalnum() else "_" for c in name)
         save_strip_fig(name, out,
                        os.path.join(OUT_DIR, f"strip_best_{safe}.png"))
