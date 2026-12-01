@@ -1,0 +1,4 @@
+﻿level,expected_images,processed_images,processed_plates,labeled_plates,character_accuracy,plate_accuracy
+nhẹ,6,6,7,7,0.21785714285714283,0.14285714285714285
+trung bình,4,3,3,1,0.0,0.0
+nặng,3,3,3,0,,

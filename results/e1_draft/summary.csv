@@ -1,0 +1,4 @@
+﻿level,expected_images,processed_images,processed_plates,labeled_plates,character_accuracy,plate_accuracy
+nhẹ,2,2,2,2,0.0,0.0
+trung bình,2,2,2,2,0.0,0.0
+nặng,3,3,3,1,0.0,0.0
