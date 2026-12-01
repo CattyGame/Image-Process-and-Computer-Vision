@@ -3,7 +3,7 @@
 > Copy-paste vào báo cáo, thay đường dẫn ảnh cho khớp. Số liệu từ
 > `results/e2/e2_scores.csv` (1926 dòng = 214 ảnh × 9 cấu hình), ảnh từ
 > `results/e2/*.png` (chạy bằng `experiments/run_e2.py`; dữ liệu dựng bằng
-> `experiments/build_vn_data.py` từ archive Kaggle + `data/kaggle_e1_metadata.csv`).
+> `experiments/prepare_dataset.py` từ archive Kaggle, dùng `data/metadata.csv`).
 
 ## Mục 6. Phương pháp — Pipeline đề xuất P
 
@@ -19,7 +19,7 @@ tương đối chính diện, chi tiết tại Tuyên bố thách thức):
    (tần số thấp) bị nén dải động — tức chênh sáng toàn cục được san phẳng;
    thành phần `R` chứa nét ký tự (tần số cao) được khuếch đại tương đối.
    Tham số: `d0` (tần số cắt), `γl=0.5`, `γh=1.5`.
-3. **CLAHE (Chương 2).** Cân bằng histogram thích nghi trên từng ô 8×8
+3. **CLAHE (Chương 2).** Cân bằng histogram thích nghi trên lưới 8×8 ô (không phải ô 8×8 pixel)
    với `clip_limit` giới hạn khuếch đại nhiễu: ký tự trong vùng bóng đổ
    được nâng tương phản cục bộ mà vùng đã đủ sáng không bị cháy.
 4. **Phân ngưỡng thích nghi Gauss (Chương 4).** Mỗi pixel so với trung
@@ -38,7 +38,7 @@ vùng. Cài đặt tại `src/proposed.py` (`homomorphic_filter`,
 
 **Thiết lập.** Tập Dev: 214 ảnh biển số Việt Nam đã crop (từ bộ
 Vietnamese License Plate OCR trên Kaggle, đối chiếu
-`data/kaggle_e1_metadata.csv`), phủ 3 tầng sáng nhẹ/trung bình/nặng;
+`data/metadata.csv`), phủ 3 tầng sáng nhẹ/trung bình/nặng;
 tập Test 32 ảnh tách riêng, không dùng. Quét từng tham số chính (các
 tham số còn lại giữ mặc định `d0=30, clip_limit=2.0, block_size=19`):
 `d0 ∈ {10, 30, 60}`, `clip_limit ∈ {1.0, 2.0, 4.0}`,
@@ -53,7 +53,7 @@ của ảnh sau CLAHE dưới mặt nạ adaptive — càng cao càng tốt; kè
 | Tham số | Giá trị 1 (eta) | Giá trị 2 (eta) | Giá trị 3 (eta) | Nhận xét cơ chế |
 |---|---|---|---|---|
 | `d0` | **10 → 0.4440** | 30 → 0.3762 | 60 → 0.3706 | Ảnh crop nhỏ (~150×50) nên tần số cắt phải nhỏ tương ứng; `d0` lớn cắt vào dải tần của nét ký tự → R bị suy hao. Lưu ý: trên tập ảnh cũ (full-scene lớn) `d0=30` từng tốt nhất — chứng tỏ tham số phụ thuộc đặc tính dữ liệu, càng phải chốt trên đúng tập Dev sẽ triển khai. |
-| `clip_limit` | 1.0 → 0.3659 | 2.0 → 0.3762 | **4.0 → 0.4138** | Tăng giới hạn khuếch đại tương phản cục bộ giúp ký tự vùng tối tách khỏi nền rõ hơn (xem ảnh so sánh). Đánh đổi: `fg_ratio` và `n_cc` tăng theo (nhiễu nền cũng bị khuếch đại), nhưng vùng ký tự vẫn tách tốt. |
+| `clip_limit` | 1.0 → 0.3659 | 2.0 → 0.3762 | **4.0 → 0.4138** | Tăng giới hạn khuếch đại tương phản cục bộ có thể tăng tương phản cục bộ; Eta tăng không chứng minh ký tự được tách đúng. Cần kiểm tra nhiễu và OCR. |
 | `block_size` | 11 → 0.3390 | 19 → 0.3762 | **31 → 0.4044** | Cửa sổ quá nhỏ (11) nhạy nhiễu cục bộ, nét ký tự bị vỡ vụn; cửa sổ lớn (31) ước lượng nền ổn định hơn, tiến gần ngưỡng toàn cục nhưng vẫn giữ tính thích nghi theo vùng. |
 
 **Tham số chốt (trên Dev):** `d0=10, γl=0.5, γh=1.5, clip_limit=4.0,
@@ -61,10 +61,16 @@ tile 8×8, block_size=31, C=9` (lưu tại `results/e2/best_params.json`,
 dùng cho E3/E4). Minh họa (6 ảnh, 2 ảnh mỗi tầng sáng):
 dải 4 ảnh trung gian (`strip_best_*.png`, vd ảnh nặng
 `kaggle_dev_car_200.jpg`: gray → homomorphic tối đều → clahe nổi ký tự
-"30F-729.28" → binary tách sạch) và ảnh so sánh từng lần quét
+"30F-729.28" → binary dùng cho đánh giá OCR; không mặc định tách sạch) và ảnh so sánh từng lần quét
 (`sweep_<tham số>_<ảnh>.png`).
 
 **Kết nối với dự đoán điểm gãy.** E2 cho thấy P phụ thuộc vào việc thông
 tin `R` còn tồn tại sau bước chuẩn hóa: khi vùng chói bão hòa pixel hoặc
 biên bóng quá sắc (tần số cao lọt qua bộ lọc), không bộ tham số nào cứu
-được — đúng hai trường hợp đã dự đoán, chờ E4 kiểm chứng trên Test.
+được — đây là giả thuyết cơ chế, cần đối chiếu kết quả E4. Kết quả mới không chứng minh P có lợi thế nhất quán.
+
+## Ghi chú tích hợp và giới hạn của E2
+
+`load_dev()` đã chuyển sang `data/metadata.csv`, lọc `split=dev`, đọc `image_path`; xác nhận 214 ảnh (72/71/71), chạy P trên một ảnh thành công. `validate_e2` xác nhận `e2_scores.csv` bao phủ đúng 214 tên ảnh × 9 cấu hình. Các trị số Eta trong bảng giữ từ báo cáo TV4 đã cung cấp; cần đối chiếu trung bình trong CSV (được làm tròn 4 chữ số) và xác nhận nguồn chạy với TV4 trước nộp. Chưa có log chạy lại toàn bộ E2 trong phiên cập nhật này; không tuyên bố đã tái chạy nếu chưa thực hiện.
+
+Các sweep độc lập giữ các tham số khác ở mặc định; việc ghép các giá trị Eta cao nhất không bảo đảm tổ hợp tối ưu. Eta là tỷ lệ phương sai liên lớp, không phải độ chính xác phân đoạn có GT hoặc CER. `n_cc` và `fg_ratio` là chẩn đoán phụ. Bộ tham số hiện tại được giữ nguyên cho E3/E4; P Full CER 87,50% trên Test, Baseline 41,80%. Vì vậy không thể dùng Eta để khẳng định chất lượng OCR. Khảo sát bổ sung trên 12 Dev sau khi xem Test không chứng minh normalization cải thiện đủ (CER P tốt nhất 84,38% so với Baseline 29,91%); không thay đổi P hoặc tham số. Hướng tiếp theo: tối ưu CER trên Dev, đánh giá tổ hợp và kiểm thử holdout mới. Không sử dụng số liệu Test để chốt tham số.

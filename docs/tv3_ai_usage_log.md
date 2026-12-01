@@ -6,7 +6,7 @@
 - Thời gian: 01/12/2026.
 - Mục đích: Tham khảo thuật toán, phương pháp thực nghiệm và phân tích kết quả nhận dạng biển số xe trong điều kiện ánh sáng không đều.
 
-## 2. Nội dung trao đổi với AI
+## 2. Nội dung trao đổi với AI (tóm tắt chủ đề, không phải trích nguyên văn prompt)
 
 ### 2.1. Phương pháp Baseline
 
@@ -121,3 +121,25 @@ Plate Accuracy không giảm liên tục giữa các tầng. Kết quả có th�
 - Số lượng ảnh giữa các tầng chưa đồng đều.
 - Chưa loại trừ hoàn toàn các yếu tố gây nhiễu như góc chụp và chất lượng ảnh.
 - Cần xác nhận giấy phép sử dụng dataset.
+
+## 6. Bổ sung nhật ký chuẩn hóa và tích hợp (01–02/12/2026)
+
+Các mục dưới đây tóm tắt yêu cầu đã trao đổi, không giả lập prompt nguyên văn hoặc commit chưa thực hiện. TV3 tích hợp thay TV5 vì thay đổi dataset sát hạn nộp; giữ ghi nhận đóng góp gốc của TV4/TV5.
+
+| Yêu cầu / chủ đề trao đổi | AI hỗ trợ | Thay đổi hoặc quyết định của sinh viên | Bằng chứng kiểm tra thực tế |
+|---|---|---|---|
+| Chuẩn hóa dataset và tên file | Đề xuất layout, script kiểm tra metadata/hash và thao tác Git | Chuyển sang data/images, metadata.csv, illumination_thresholds.txt; lưu backup ngoài repo | 246 ảnh, SHA-256 khớp; commit a1159cb |
+| Viết lại E1 | Tạo CLI/notebook/core, CER, đối chứng và kiểm chứng bóng | Dùng bộ Test cố định, giữ Baseline/OCR | CLI Windows chạy; CER 19,64/38,46/58,33% |
+| Hợp nhất Metrics | Gợi ý giữ API cũ và chuyển Levenshtein/CER | Hợp nhất src/metrics.py, đổi import, xóa module E1 riêng | 2 unit test PASS; Baseline E3 khớp E1 từng ảnh |
+| Chuyển nguồn dữ liệu E2 | Đề xuất sửa load_dev, không đổi P | Dùng metadata, lọc Dev | 214 ảnh (72/71/71); smoke P một ảnh PASS; E2 scores phủ 9 cấu hình |
+| Sửa E3/E4 thay TV5 | Tạo gói TV5_E3_E4_Standardized, dùng chung OCR/metrics và 3 trục ánh sáng | Chạy thực tế trên Windows, giữ source P; sao lưu kết quả cũ | 160 lượt E3, 1632 lượt E4; E3 Baseline khớp E1; E4 tại mức không stress cũng khớp E1 |
+| Debug P kém Baseline | Đề xuất OCR từng bước trên 6 Dev, khảo sát normalization/block/C trên 12 Dev | Chạy script, không áp dụng normalization; giữ nguyên P và báo cáo kết quả âm | P Full OCR rỗng 25/32 Test; thử 108 lượt Dev: Baseline 29,91%, P gốc 87,50%, tốt nhất 84,38% |
+| Dọn repository | Hướng dẫn backup, kiểm tra Git, xử lý lỗi Move-Item và terminal | Sao lưu repo lồng nhau và ảnh debug | git fsck backup PASS; thư mục nguồn không còn |
+| Cập nhật tài liệu | AI soạn bản Markdown dựa trên tài liệu gốc và log chạy | Cần đọc, đối chiếu CSV, kiểm tra hình và chốt với nhóm trước commit | Bản tài liệu cập nhật; kiểm tra cuối chưa xác nhận |
+
+### Trạng thái kiểm chứng và giới hạn
+
+- Số liệu chính thức là log Windows của sinh viên, không phải số tham chiếu Linux. E3/E4 dùng Tesseract cùng E1; P Full CER 87,50% so với Baseline 41,80%. Không sửa Test hay chọn tham số theo Test.
+- Khảo sát debug được thực hiện sau khi xem Test nhưng chỉ trên Dev; không coi đó là đánh giá độc lập, không thay cấu hình P đã chốt. Cần kiểm chứng trên holdout mới nếu phát triển tiếp.
+- Chưa xác nhận notebook Run All trên Windows, khả năng tái tạo manifest từ archive sau refactor, quyền phân phối ảnh và trạng thái commit/push cuối. E2 coverage PASS không tự chứng minh provenance của best_params.json; đối chiếu TV4 và CSV.
+- Các mục cũ mô tả các giai đoạn trước refactor, ví dụ issues.csv và các mode pilot/draft; không phải hướng dẫn chạy hiện tại.

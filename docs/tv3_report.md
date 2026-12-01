@@ -42,9 +42,9 @@ Link: https://www.kaggle.com/datasets/wirqhuy/vietnamese-license-plate-ocr
 
 Các ảnh biển số đã được crop và có Ground Truth đi kèm. Để hạn chế ảnh hưởng của các yếu tố khác, thực nghiệm lựa chọn ảnh thuộc nhóm car_, có chiều cao tối thiểu 25 pixel, tỷ lệ chiều rộng trên chiều cao từ 2,3 đến 6 và sử dụng các ký tự tương thích với OCR.
 
-Tập train gốc được sử dụng làm tập phát triển. Tập validation gốc được sử dụng làm tập đánh giá.
+Các ảnh đã qua bộ lọc được lấy từ train gốc cho Dev và validation gốc cho Test. Dataset dùng chung do nhóm chuẩn hóa, quản lý tại `data/metadata.csv`; TV3 sử dụng dataset này để đánh giá Baseline.
 
-Sau quá trình lọc dữ liệu và kiểm tra trùng lặp, số lượng ảnh được sử dụng như sau:
+Sau quá trình lọc dữ liệu và loại trùng SHA-256 (trong từng split), đồng thời loại Test có hash hoặc nhãn trùng Dev, số lượng ảnh được sử dụng như sau:
 
 | Tầng ánh sáng | Dev | Test |
 |---|---:|---:|
@@ -73,132 +73,78 @@ Hai ngưỡng phân tầng được xác định từ phân vị 1/3 và 2/3 c�
 
 Chỉ số D được sử dụng để ước lượng sự chênh lệch cường độ sáng trong vùng biển số. Chỉ số này vẫn có thể chịu ảnh hưởng của nét chữ, viền biển số và góc chụp.
 
-## 4.5. Thước đo đánh giá
+## 4.5. Thước đo và giao thức đánh giá
 
-Thực nghiệm sử dụng hai chỉ số chính của nhóm:
+- CER = khoảng cách Levenshtein (số thao tác thêm, xóa, thay thế tối thiểu) / độ dài Ground Truth. Macro CER là trung bình CER từng ảnh; micro CER là tổng số lỗi chia tổng số ký tự GT. CER có thể lớn hơn 1 nếu OCR thêm nhiều ký tự.
+- Character Accuracy (CA) = số ký tự khớp theo vị trí / max(độ dài dự đoán, độ dài GT). Chỉ số này nhạy với lỗi chèn/xóa; không đồng nhất với 1 − CER.
+- Plate Accuracy (PA) = tỷ lệ dự đoán khớp hoàn toàn GT.
 
-- Character Accuracy: Tỷ lệ số ký tự khớp theo vị trí trên độ dài lớn nhất giữa chuỗi dự đoán và Ground Truth.
-- Plate Accuracy: Tỷ lệ biển số được nhận dạng chính xác toàn bộ ký tự.
+Chuỗi được chuẩn hóa thành A–Z, 0–9. Dùng cùng `read_plate()` của `src/baseline.py`, Tesseract `eng`, PSM 7 cho biển một dòng. OCR được giữ cố định giữa các phương pháp; đây là đánh giá toàn pipeline tiền xử lý + OCR, không phải đánh giá trực tiếp mask ký tự. Không tính IoU do thiếu GT mask. Môi trường tham chiếu: Windows, Tesseract 5.4.0.20240606; xem `results/e1/run_info.json` để biết phiên bản thư viện và hash manifest. 
 
-Các chuỗi ký tự được chuẩn hóa bằng cách loại bỏ khoảng trắng, dấu phân cách và chuyển chữ cái thành chữ in hoa trước khi so sánh.
+## 4.6. Kết quả chính thức E1
 
-Character Accuracy theo vị trí có hạn chế khi OCR nhận dạng thừa hoặc thiếu ký tự, vì các ký tự phía sau có thể bị lệch vị trí.
+| Tầng | n | Lỗi / ký tự GT | Macro CER | CA | PA |
+|---|---:|---:|---:|---:|---:|
+| Nhẹ | 7 | 11/56 | 19,64% | 56,55% | 14,29% |
+| Trung bình | 13 | 40/104 | 38,46% | 47,33% | 7,69% |
+| Nặng | 12 | 56/96 | 58,33% | 20,72% | 8,33% |
+| Toàn Test | 32 | 107/256 | 41,80% | 39,37% | 9,38% |
 
-## 4.6. Kết quả thực nghiệm E1
+CER tăng 38,69 điểm phần trăm từ nhẹ đến nặng, trong khi CA giảm 35,83 điểm phần trăm. PA không đơn điệu: mỗi tầng chỉ có một ảnh đúng hoàn toàn. Tất cả GT Test dài 8 ký tự nên macro và micro CER trùng nhau. Trung bình toàn Test được tính theo ảnh, không phải trung bình đều ba tầng.
 
-Thực nghiệm được chạy trên máy cá nhân với môi trường Windows, Python, OpenCV và Tesseract OCR.
+### Đối chứng các bước tiền xử lý
 
-Toàn bộ 32 ảnh trong tập đánh giá được xử lý thành công và có Ground Truth.
-
-| Tầng ánh sáng | Số ảnh | Character Accuracy | Plate Accuracy |
+| Tầng | Grayscale + OCR (CER) | Gaussian + OCR (CER) | Gaussian + Otsu + OCR (CER) |
 |---|---:|---:|---:|
-| Nhẹ | 7 | 56,55% | 14,29% |
-| Trung bình | 13 | 47,33% | 7,69% |
-| Nặng | 12 | 20,72% | 8,33% |
+| Nhẹ | 10,71% | 14,29% | 19,64% |
+| Trung bình | 74,04% | 53,85% | 38,46% |
+| Nặng | 80,21% | 56,25% | 58,33% |
 
-Character Accuracy giảm từ 56,55% ở tầng nhẹ xuống 47,33% ở tầng trung bình và 20,72% ở tầng nặng.
+96 lượt đánh giá trên cùng 32 ảnh. Otsu giúp giảm CER so với Gaussian ở tầng trung bình, nhưng làm tăng CER ở hai tầng còn lại. Tesseract có tiền xử lý riêng, nên đối chứng này phản ánh hiệu quả đầu vào OCR chứ không tách riêng chất lượng phân đoạn. Không khẳng định Otsu là nguyên nhân duy nhất của lỗi.
 
-Mức suy giảm từ tầng nhẹ đến tầng nặng là khoảng 35,83 điểm phần trăm.
+## 4.7. Ba trường hợp thất bại
 
-Kết quả phù hợp với giả thuyết ban đầu về hạn chế của phương pháp Baseline trong điều kiện ánh sáng không đều.
+Ba ảnh minh chứng thuộc tầng nặng. Thông tin ảnh và dự đoán dưới đây đã được ghi nhận trong báo cáo E1 trước refactor; đối chiếu `results/e1/details.csv` và hình mới trên máy trước khi đưa vào bản nộp. Không dùng ảnh kết quả cũ đã loại bỏ.
 
-Plate Accuracy không giảm liên tục giữa các tầng. Nguyên nhân có thể liên quan đến số lượng mẫu, chất lượng ảnh và khả năng nhận dạng của OCR.
+| Ảnh | GT | OCR Baseline | Otsu | CER | CA |
+|---|---|---|---:|---:|---:|
+| car_8 | 30E97662 | 3097562 | 109 | 25% | 37,5% |
+| car_570 | 30G27838 | Rỗng | 73 | 100% | 0% |
+| car_84 | 30F26449 | Rỗng | 127 | 100% | 0% |
 
-## 4.7. Phân tích các trường hợp thất bại
+### car_8 — vùng sáng và tối không đồng nhất
 
-Dựa trên kết quả thực nghiệm E1, lựa chọn ba ảnh thuộc tầng ánh sáng nặng để phân tích hạn chế của phương pháp Baseline.
+![Các bước E1 car_8](../results/e1/failure_cases/kaggle_test_car_8.png)
 
-| Ảnh | Ground Truth | Kết quả OCR | Ngưỡng Otsu | Character Accuracy |
-|---|---|---|---:|---:|
-| car_8 | 30E97662 | 3097562 | 109 | 37,5% |
-| car_570 | 30G27838 | Rỗng | 73 | 0% |
-| car_84 | 30F26449 | Rỗng | 127 | 0% |
+Ảnh 199×75, D = 103,89. Bóng và ánh sáng màu có thể làm nét chữ hòa vào nền ở một số vị trí. OCR sai và thiếu ký tự. Góc nghiêng, màu sắc và biên ảnh cũng có thể góp phần.
 
-### Trường hợp 1: car_8
+### car_570 — chênh lệch sáng giữa hai phía
 
-![Kết quả xử lý car_8](../results/e1_kaggle/kaggle_test_car_8_1.png)
+![Các bước E1 car_570](../results/e1/failure_cases/kaggle_test_car_570.png)
 
-- Kích thước ảnh: 199×75 pixel.
-- Độ chênh lệch ánh sáng: 103,89.
-- Ngưỡng Otsu: 109.
-- Ground Truth: 30E97662.
-- Kết quả OCR: 3097562.
-- Character Accuracy: 37,5%.
+Ảnh 277×95, D = 97,59. Một ngưỡng toàn cục khó phân biệt nền và chữ ở những vùng có mức sáng khác nhau. OCR rỗng; không suy ra lỗi chỉ do ánh sáng.
 
-Ảnh có sự khác biệt giữa vùng chiếu sáng màu xanh và vùng tối trên biển số. Việc sử dụng một ngưỡng chung có thể khiến một số nét ký tự bị phân loại nhầm thành nền.
+### car_84 — bóng đổ trên vùng biển số
 
-Kết quả OCR nhận dạng sai và thiếu ký tự so với Ground Truth. Ngoài ánh sáng không đều, màu sắc và góc nghiêng của biển số cũng có thể ảnh hưởng đến kết quả.
+![Các bước E1 car_84](../results/e1/failure_cases/kaggle_test_car_84.png)
 
-### Trường hợp 2: car_570
+Ảnh 556×136, D = 108,52. Độ phân giải cao không bảo đảm OCR thành công. Vùng bóng, viền và góc nhìn đều cần được xét.
 
-![Kết quả xử lý car_570](../results/e1_kaggle/kaggle_test_car_570_1.png)
+## 4.8. Kiểm chứng có kiểm soát trên Dev
 
-- Kích thước ảnh: 277×95 pixel.
-- Độ chênh lệch ánh sáng: 97,59.
-- Ngưỡng Otsu: 73.
-- Ground Truth: 30G27838.
-- Kết quả OCR: Không nhận dạng được ký tự.
-- Character Accuracy: 0%.
+Chọn 4 ảnh mỗi tầng theo thứ tự tên file, tổng 12 ảnh Dev; giữ nội dung, kích thước, góc chụp và tạo bóng bổ sung theo chiều ngang. Mô hình `I_alpha(x,y)=I(x,y)*(1-alpha*M(x))`, với `M` giảm tuyến tính từ 1 ở mép trái đến 0 ở mép phải; alpha tăng thì vùng trái tối hơn. Không dùng dữ liệu mô phỏng này thay cho Test thực tế.
 
-Ảnh có vùng bên trái tối hơn vùng bên phải. Sự chênh lệch cường độ sáng khiến việc sử dụng ngưỡng toàn cục trở nên khó khăn do ký tự và nền ở các vùng khác nhau có thể có mức xám tương đương.
+| Alpha | n | Macro CER | Micro CER | CA | PA |
+|---:|---:|---:|---:|---:|---:|
+| 0,0 | 12 | 44,20% | 45,16% | 49,85% | 25,00% |
+| 0,2 | 12 | 61,16% | 61,29% | 29,76% | 8,33% |
+| 0,4 | 12 | 56,25% | 56,99% | 34,82% | 16,67% |
+| 0,6 | 12 | 75,60% | 75,27% | 19,54% | 0% |
 
-Sau quá trình xử lý, OCR không trả về ký tự nào. Đây là một trường hợp Baseline thất bại hoàn toàn trong việc nhận dạng biển số.
-
-### Trường hợp 3: car_84
-
-![Kết quả xử lý car_84](../results/e1_kaggle/kaggle_test_car_84_1.png)
-
-- Kích thước ảnh: 556×136 pixel.
-- Độ chênh lệch ánh sáng: 108,52.
-- Ngưỡng Otsu: 127.
-- Ground Truth: 30F26449.
-- Kết quả OCR: Không nhận dạng được ký tự.
-- Character Accuracy: 0%.
-
-Ảnh xuất hiện bóng tối ở phần trên và vùng sáng hơn ở phần dưới biển số. Mặc dù ảnh có độ phân giải tương đối cao, phương pháp Baseline vẫn không nhận dạng được ký tự.
-
-Kết quả cho thấy độ phân giải cao không đảm bảo khả năng nhận dạng tốt khi cường độ sáng phân bố không đồng đều. Tuy nhiên, góc nhìn và viền biển số cũng có thể ảnh hưởng đến kết quả.
-
-### Nhận xét chung
-
-Cả ba trường hợp đều thuộc tầng ánh sáng nặng và có Plate Accuracy bằng 0%.
-
-Kết quả phù hợp với hạn chế lý thuyết của Otsu Thresholding khi sử dụng một ngưỡng toàn cục trên ảnh có sự chênh lệch cường độ sáng lớn.
-
-Tuy nhiên, không thể khẳng định ánh sáng không đều là nguyên nhân duy nhất gây thất bại vì các yếu tố như góc chụp, viền biển số và khả năng nhận dạng của OCR chưa được kiểm soát hoàn toàn.
-## 4.8. Thực nghiệm bổ sung
-
-Để kiểm tra riêng ảnh hưởng của ánh sáng, nhóm thực hiện thêm phép biến đổi độ sáng trên cùng vùng biển số, giữ nguyên góc nhìn, kích thước và nội dung ký tự.
-
-Độ sáng được giảm dần từ trái sang phải với các mức 0%, 30%, 60% và 80%.
-
-Kết quả chạy thử trên 8 vùng biển số thuộc dữ liệu phát triển ban đầu:
-
-| Mức giảm sáng | Character Accuracy |
-|---|---:|
-| 0% | 19,06% |
-| 30% | 12,50% |
-| 60% | 30,94% |
-| 80% | 18,44% |
-
-Kết quả không giảm liên tục theo mức biến đổi ánh sáng. Điều này cho thấy kết quả nhận dạng còn chịu ảnh hưởng của những yếu tố khác ngoài ánh sáng.
-
-Đây là thực nghiệm bổ sung đã chạy trước đó trên dữ liệu phát triển ban đầu, không thuộc tập Test Kaggle và không thay thế kết quả E1.
+48 lượt đánh giá. CER có xu hướng tăng (không đơn điệu) khi bóng mạnh hơn; alpha 0,6 cao hơn alpha 0 khoảng 31,40 điểm phần trăm. Đây là bằng chứng bổ sung về tác động của biến đổi chiếu sáng không gian trong điều kiện mô phỏng; không phải chứng minh mọi lỗi trên ảnh thực đều do ánh sáng.
 
 ## 4.9. Hạn chế và kết luận
 
-Kết quả E1 cho thấy Character Accuracy của Baseline có xu hướng giảm khi mức độ ánh sáng không đều tăng lên. Kết quả này phù hợp với hạn chế của phương pháp Otsu khi sử dụng một ngưỡng toàn cục.
+Số mẫu nhỏ và lệch tầng; D chỉ là proxy chịu ảnh hưởng của chữ, viền, góc chụp; chưa loại hết ảnh gần trùng và có hai ảnh Test cùng GT. Chưa xác minh đầy đủ giấy phép và điều kiện chụp; chưa có GT mask. E1 tập trung ảnh crop biển một dòng, không đánh giá khâu định vị. Các biến đổi Dev không phản ánh mọi dạng ánh sáng thực. Kết quả ủng hộ xu hướng suy giảm của Baseline, nhưng chưa xác lập quan hệ nhân quả riêng cho Otsu. E3/E4 đánh giá tiếp P với cùng dataset và OCR; không suy ra ưu thế P từ E1.
 
-Tuy nhiên, thực nghiệm vẫn còn một số hạn chế:
-
-- Số lượng ảnh giữa các tầng chưa đồng đều.
-- Độ phân giải và góc chụp chưa được kiểm soát hoàn toàn.
-- Chỉ số phân tầng có thể chịu ảnh hưởng của nét chữ và viền biển số.
-- Chưa loại bỏ hoàn toàn các ảnh gần trùng.
-- Hai ảnh Test có cùng nội dung biển số, do đó kết quả được tính theo ảnh.
-- Chưa xác minh đầy đủ nguồn chụp và giấy phép sử dụng dataset.
-
-Kết quả cung cấp bằng chứng về xu hướng suy giảm khả năng nhận dạng của Baseline, nhưng chưa đủ để khẳng định ánh sáng là nguyên nhân duy nhất gây ra lỗi.
-
-Từ đó, nhóm có cơ sở để tiếp tục đánh giá phương pháp đề xuất sử dụng Homomorphic Filtering, CLAHE và Adaptive Thresholding trên cùng tập dữ liệu và thước đo.
-
+Nguồn số liệu: `results/e1/summary.csv`, `comparison_summary.csv`, `controlled_summary.csv`, `details.csv` và `run_info.json`. Ảnh minh chứng được tái tạo cục bộ bằng `python experiments/run_e1.py` nếu không có trong Git.
