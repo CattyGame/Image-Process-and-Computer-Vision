@@ -37,6 +37,8 @@ def homomorphic_filter(
 def run_proposed(
     image_bgr: np.ndarray,
     d0: float = 30.0,
+    gamma_l: float = 0.5,
+    gamma_h: float = 1.5,
     clip_limit: float = 2.0,
     tile_grid_size: tuple[int, int] = (8, 8),
     block_size: int = 19,
@@ -49,8 +51,15 @@ def run_proposed(
     Grayscale -> Homomorphic Filtering -> CLAHE -> Adaptive Thresholding.
     Trả về dict chứa ảnh trung gian và ảnh kết quả để phục vụ E2/E3.
     """
-    gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
-    step1 = homomorphic_filter(gray, d0=d0) if use_homomorphic else gray.copy()
+    if image_bgr.ndim == 2:
+        gray = image_bgr.copy()
+    else:
+        gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
+    step1 = (
+        homomorphic_filter(gray, d0=d0, gamma_l=gamma_l, gamma_h=gamma_h)
+        if use_homomorphic
+        else gray.copy()
+    )
 
     if use_clahe:
         clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid_size)
@@ -58,6 +67,8 @@ def run_proposed(
     else:
         step2 = step1.copy()
 
+    # block_size của Adaptive Threshold bắt buộc là số lẻ >= 3
+    block_size = max(3, int(block_size) | 1)
     binary = cv2.adaptiveThreshold(
         step2,
         255,

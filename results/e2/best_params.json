@@ -1,0 +1,12 @@
+{
+  "d0": 30.0,
+  "gamma_l": 0.5,
+  "gamma_h": 1.5,
+  "clip_limit": 4.0,
+  "tile_grid_size": [
+    8,
+    8
+  ],
+  "block_size": 31,
+  "c_val": 9
+}
