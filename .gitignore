@@ -1,28 +1,25 @@
+# Python
 __pycache__/
 *.py[cod]
-.ipynb_checkpoints/
-.vscode/
-.DS_Store
-# Python environment
+.pytest_cache/
+
+# Virtual environments
 .venv/
 venv/
-__pycache__/
+
+# IDE and Jupyter
+.vscode/
 .ipynb_checkpoints/
+.DS_Store
 
 # Local dataset
 /archive.zip
-/data/kaggle_e1/
+/data/images/
 
 # Generated experiment images
 /results/**/*.png
 /results/**/*.jpg
 /results/**/*.jpeg
 
-# E1 failure analysis images
-!/results/e1_kaggle/kaggle_test_car_8_1.png
-!/results/e1_kaggle/kaggle_test_car_570_1.png
-!/results/e1_kaggle/kaggle_test_car_84_1.png
-
-# Shared dataset
-/data/images/
-/archive.zip
+# Local debugging
+/debug_proposed.png

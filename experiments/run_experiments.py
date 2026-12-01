@@ -1,24 +1,51 @@
-"""
-Script chạy 4 thí nghiệm bắt buộc (E1 - E4) cho bài tập lớn.
-Thành viên 3, 4, 5 sẽ bổ sung dữ liệu từ thư mục data/test/ và data/dev/.
-"""
+"""Entry point chạy các thực nghiệm E1-E4."""
 
-import os
+import argparse
+import subprocess
 import sys
+from pathlib import Path
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-from src.baseline import run_baseline
-from src.proposed import run_proposed
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    print("=== Project: Doc bien so xe trong tinh trang anh sang khong deu ===")
-    print("Cac buoc can hoan thien:")
-    print("  - E1: Chay run_baseline() tren data/test/{nhe, trung_binh, nang}")
-    print("  - E2: Khao sat tham so (d0, clip_limit, block_size) tren data/dev/")
-    print("  - E3: Ablation (tat use_homomorphic / use_clahe) trong run_proposed()")
-    print("  - E4: Tang cuong do C den khi phuong phap ngung hoat dong")
+    parser = argparse.ArgumentParser(
+        description="License Plate Recognition Experiments"
+    )
+
+    parser.add_argument(
+        "--experiment",
+        choices=["e1", "e2", "e3", "e4"],
+        required=True,
+    )
+
+    parser.add_argument(
+        "--confirm-protocol",
+        action="store_true",
+    )
+
+    args = parser.parse_args()
+
+    commands = {
+        "e1": ["experiments/run_e1.py"],
+        "e2": ["experiments/run_e2.py"],
+        "e3": ["experiments/run_e3_e4.py", "--only", "e3"],
+        "e4": ["experiments/run_e3_e4.py", "--only", "e4"],
+    }
+
+    command = commands[args.experiment]
+
+    if args.experiment in ("e3", "e4"):
+        if not args.confirm_protocol:
+            parser.error("E3/E4 requires --confirm-protocol")
+
+        command.append("--confirm-protocol")
+
+    subprocess.run(
+        [sys.executable, *command],
+        cwd=ROOT,
+        check=True,
+    )
 
 
 if __name__ == "__main__":

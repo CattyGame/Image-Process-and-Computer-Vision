@@ -27,8 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from proposed import run_proposed
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
-DEV_DIR = os.path.join(BASE, "data", "dev")
-LABEL_CSV = os.path.join(BASE, "data", "dev_labels.csv")
+META_CSV = os.path.join(BASE, "data", "metadata.csv")
 OUT_DIR = os.path.join(BASE, "results", "e2")
 
 # Cấu hình gốc (baseline của P) — các tham số không quét giữ nguyên.
@@ -85,21 +84,35 @@ def count_char_like(binary: np.ndarray) -> tuple[int, float]:
 
 def load_dev():
     items, levels = [], {}
-    with open(LABEL_CSV, encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            path = os.path.join(DEV_DIR, row["filename"].strip())
-            img = cv2.imread(path)
-            if img is None:
-                print("Khong doc duoc:", path)
-                continue
-            gt = "".join(
-                c for c in row["ground_truth"].upper() if c.isalnum()
-            )
-            items.append((row["filename"].strip(), img, gt))
-            levels[row["filename"].strip()] = row.get(
-                "illumination_level", "").strip()
-    return items, levels
 
+    with open(META_CSV, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            if row["split"].strip() != "dev":
+                continue
+
+            filename = row["filename"].strip()
+            path = os.path.join(BASE, row["image_path"].strip())
+
+            img = cv2.imread(path)
+
+            if img is None:
+                raise RuntimeError(f"Cannot read image: {path}")
+
+            gt = "".join(
+                c for c in row["ground_truth"].upper()
+                if c.isalnum()
+            )
+
+            if not gt:
+                raise ValueError(f"Missing ground truth: {filename}")
+
+            items.append((filename, img, gt))
+            levels[filename] = row["illumination_level"].strip()
+
+    if len(items) != 214 or len(levels) != 214:
+        raise ValueError("Expected 214 unique Dev images")
+
+    return items, levels
 
 def pick_figure_items(items, levels, per_level=2):
     """Chọn tối đa per_level ảnh mỗi tầng sáng để vẽ hình minh họa."""

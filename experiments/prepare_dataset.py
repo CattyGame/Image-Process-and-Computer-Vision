@@ -57,7 +57,6 @@ def prepare(archive):
                                  sha256=r.sha256, image_path=dest.relative_to(ROOT).as_posix()))
         metadata = pd.DataFrame(rows)
         metadata.to_csv(ROOT/'data/metadata.csv', index=False, encoding='utf-8-sig')
-        metadata[['filename']].assign(plate=1,x1=0,y1=0,x2=1,y2=1,lines=1).to_csv(ROOT/'experiments/e1_samples_kaggle.csv',index=False)
         (ROOT/'data/illumination_thresholds.txt').write_text(f'Dev tertiles: {low:.6f}, {high:.6f}\n',encoding='utf-8')
         print(metadata.groupby(['split','illumination_level']).size())
 
