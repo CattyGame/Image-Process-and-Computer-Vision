@@ -1,0 +1,14 @@
+﻿filename,plate,split,level,width,height,mean,std,gap_3x3
+images (16).jfif,1,dev,nhẹ,242,123,121.47,72.05,67.83
+images (20).jfif,1,test,trung bình,52,30,193.88,45.93,30.66
+images (22).jfif,1,dev,nhẹ,158,86,192.37,75.38,36.28
+images (24).jfif,1,test,nhẹ,130,49,129.65,83.07,102.58
+images (25).jfif,1,test,nặng,67,28,162.9,70.62,126.55
+images (28).jfif,1,test,trung bình,92,34,87.04,60.99,86.99
+images (29).jfif,1,test,nặng,130,55,77.89,71.31,120.7
+images (32).jfif,1,dev,nhẹ,183,79,128.32,82.39,90.36
+images (5).jfif,1,dev,nhẹ,444,99,146.12,56.9,41.22
+images (5).jfif,2,dev,nhẹ,455,112,131.06,73.81,30.51
+images (7).jfif,1,test,nhẹ,374,84,127.06,73.8,35.51
+images (8).jfif,1,dev,trung bình,414,337,156.16,64.06,82.28
+images (9).jfif,1,test,nặng,407,353,120.92,67.07,78.02

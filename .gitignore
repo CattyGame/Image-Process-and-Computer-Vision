@@ -3,3 +3,17 @@ __pycache__/
 .ipynb_checkpoints/
 .vscode/
 .DS_Store
+# Python environment
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Local dataset
+/archive.zip
+/data/kaggle_e1/
+
+# Generated experiment images
+/results/**/*.png
+/results/**/*.jpg
+/results/**/*.jpeg

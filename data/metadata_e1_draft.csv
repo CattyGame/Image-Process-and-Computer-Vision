@@ -1,0 +1,13 @@
+﻿filename,split,illumination_level,ground_truth,source,notes,original_split,original_ground_truth,label_status
+images (5).jfif,dev,nhẹ,; 29A-466.56,Internet (chưa xác minh URL/giấy phép),"Có hai biển số, phản sáng nhẹ",train,20A-466.56; 29A-466.56,"biển 1 lóa, bỏ điểm; biển 2 đọc được"
+images (7).jfif,test,nhẹ,30E-286.76,Internet (chưa xác minh URL/giấy phép),"Hai góc chụp biển số, ký tự rõ",train,30E-286.76,"nhãn gốc, cần nhóm xác nhận"
+images (8).jfif,dev,trung bình,,Internet (chưa xác minh URL/giấy phép),Bề mặt nhựa phản chiếu ánh sáng,train,CẦN KIỂM TRA,chưa xác nhận ký tự bị phản sáng
+images (9).jfif,test,nặng,,Internet (chưa xác minh URL/giấy phép),"Lóa sáng mạnh, một phần ký tự bị che",test,CẦN KIỂM TRA,không đọc đủ
+images (16).jfif,dev,nhẹ,CARLE,Internet (chưa xác minh URL/giấy phép),"Ảnh chụp ban đêm, biển số được chiếu sáng",train,CARLE,"nhãn gốc, cần nhóm xác nhận"
+images (20).jfif,test,trung bình,WRH-3623,Internet (chưa xác minh URL/giấy phép),"Ảnh ban đêm, đèn hậu xe sáng mạnh",validation,WRH-3623,"nhãn gốc, cần nhóm xác nhận"
+images (22).jfif,dev,nhẹ,RF9 C25,Internet (chưa xác minh URL/giấy phép),"Ảnh ban đêm, biển số được chiếu sáng rõ",train,RF9 C25,"nhãn gốc, cần nhóm xác nhận"
+images (24).jfif,test,nhẹ,MRU342,Internet (chưa xác minh URL/giấy phép),"Ảnh ban đêm, biển số khá rõ",train,MRU342,"nhãn gốc, cần nhóm xác nhận"
+images (25).jfif,test,nặng,,Internet (chưa xác minh URL/giấy phép),"Biển số bị lóa trắng, khó đọc ký tự",test,CẦN KIỂM TRA,không đọc đủ
+images (28).jfif,test,trung bình,HOLDCOM,Internet (chưa xác minh URL/giấy phép),Ánh sáng đỏ phản chiếu quanh biển số,train,CẦN KIỂM TRA,"đọc sơ bộ bằng mắt, chữ WA nhỏ không tính"
+images (29).jfif,test,nặng,FBC9905,Internet (chưa xác minh URL/giấy phép),"Ánh sáng xanh, điều kiện thiếu sáng",validation,CẦN KIỂM TRA,"đọc sơ bộ bằng mắt, cần xác nhận"
+images (32).jfif,dev,nhẹ,US M16,Internet (chưa xác minh URL/giấy phép),"Biển số khá rõ, có phản chiếu nhẹ",train,US M16,"nhãn gốc, cần nhóm xác nhận"
