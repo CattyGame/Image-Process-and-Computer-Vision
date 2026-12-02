@@ -1,69 +1,80 @@
 {
-  "criterion": "first sampled macro CER > 0.50; not necessarily persistent failure",
+  "criterion": "first sampled Macro CER > 0.50",
   "threshold": 0.5,
+  "split": "test",
+  "n": 32,
   "results": [
     {
-      "axis": "glare_gain",
+      "axis": "glare",
       "method": "baseline",
-      "status": "first_crossing",
-      "value": 1.0,
-      "macro_cer": 0.5625
+      "status": "crossed",
+      "level": 1,
+      "macro_cer": 0.6745,
+      "max_macro_cer": 0.9492
     },
     {
-      "axis": "glare_gain",
+      "axis": "glare",
       "method": "P_full",
-      "status": "fails_at_first_level",
-      "value": 0.0,
-      "macro_cer": 0.875
+      "status": "crossed",
+      "level": 1,
+      "macro_cer": 0.5039,
+      "max_macro_cer": 0.9844
     },
     {
-      "axis": "glare_gain",
+      "axis": "glare",
       "method": "P_no_homo",
-      "status": "fails_at_first_level",
-      "value": 0.0,
-      "macro_cer": 0.80078125
+      "status": "crossed",
+      "level": 2,
+      "macro_cer": 0.5742,
+      "max_macro_cer": 0.7812
     },
     {
-      "axis": "shadow_factor",
+      "axis": "shadow_f",
       "method": "baseline",
-      "status": "first_crossing",
-      "value": 0.5,
-      "macro_cer": 0.71484375
+      "status": "crossed",
+      "level": 0.5,
+      "macro_cer": 0.7461,
+      "max_macro_cer": 0.9844
     },
     {
-      "axis": "shadow_factor",
+      "axis": "shadow_f",
       "method": "P_full",
-      "status": "fails_at_first_level",
-      "value": 1.0,
-      "macro_cer": 0.875
+      "status": "crossed",
+      "level": 0.04,
+      "macro_cer": 0.5117,
+      "max_macro_cer": 0.5117
     },
     {
-      "axis": "shadow_factor",
+      "axis": "shadow_f",
       "method": "P_no_homo",
-      "status": "fails_at_first_level",
-      "value": 1.0,
-      "macro_cer": 0.80078125
+      "status": "not_crossed",
+      "level": null,
+      "macro_cer": null,
+      "max_macro_cer": 0.3594
     },
     {
-      "axis": "shadow_edge_px",
+      "axis": "shadow_e",
       "method": "baseline",
-      "status": "fails_at_first_level",
-      "value": 40.0,
-      "macro_cer": 0.76953125
+      "status": "crossed",
+      "level": 40,
+      "macro_cer": 0.582,
+      "max_macro_cer": 0.9883
     },
     {
-      "axis": "shadow_edge_px",
+      "axis": "shadow_e",
       "method": "P_full",
-      "status": "fails_at_first_level",
-      "value": 40.0,
-      "macro_cer": 0.85546875
+      "status": "not_crossed",
+      "level": null,
+      "macro_cer": null,
+      "max_macro_cer": 0.4844
     },
     {
-      "axis": "shadow_edge_px",
+      "axis": "shadow_e",
       "method": "P_no_homo",
-      "status": "fails_at_first_level",
-      "value": 40.0,
-      "macro_cer": 0.78125
+      "status": "not_crossed",
+      "level": null,
+      "macro_cer": null,
+      "max_macro_cer": 0.3281
     }
   ]
 }
