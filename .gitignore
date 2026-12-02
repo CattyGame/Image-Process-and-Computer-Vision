@@ -23,3 +23,7 @@ venv/
 
 # Local debugging
 /debug_proposed.png
+# E1 failure analysis evidence
+!/results/e1/failure_cases/kaggle_test_car_8.png
+!/results/e1/failure_cases/kaggle_test_car_570.png
+!/results/e1/failure_cases/kaggle_test_car_84.png
