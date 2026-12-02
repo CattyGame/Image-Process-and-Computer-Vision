@@ -60,11 +60,11 @@ add_text(s2, 0.5, 1.1, 5.8, 4.2,
          "(n_cc, fg_ratio tăng) nhưng ngoài vùng ký tự.",
          size=16)
 s2.shapes.add_picture(
-    os.path.join(E2, "sweep_clip_limit_kaggle_dev_car_200_jpg.png"),
+    os.path.join(E2, "sweep_clip_limit_kaggle_dev_car_183_jpg.png"),
     Inches(6.7), Inches(1.3), width=Inches(5.9))
 add_text(s2, 6.7, 5.6, 5.9, 1.6,
-         "Ảnh nặng car_200 (30F-729.28): clip 1.0→2.0→4.0 — "
-         "ký tự vùng tối nổi dần lên.\nNguồn: results/e2/e2_scores.csv (1926 dòng) + sweep_*.png",
+         "Ảnh nhẹ car_183 (30F-76935): clip 1.0→2.0→4.0, eta 0.075→0.384→0.531 — "
+         "ký tự từ vỡ vụn thành liền nét.\nNguồn: results/e2/e2_scores.csv (1926 dòng) + sweep_*.png",
          size=15)
 
 # ---- Slide 3: chốt + bàn giao ----

@@ -53,7 +53,11 @@ của ảnh sau CLAHE dưới mặt nạ adaptive — càng cao càng tốt; kè
 | Tham số | Giá trị 1 (eta) | Giá trị 2 (eta) | Giá trị 3 (eta) | Nhận xét cơ chế |
 |---|---|---|---|---|
 | `d0` | **10 → 0.4440** | 30 → 0.3762 | 60 → 0.3706 | Ảnh crop nhỏ (~150×50) nên tần số cắt phải nhỏ tương ứng; `d0` lớn cắt vào dải tần của nét ký tự → R bị suy hao. Lưu ý: trên tập ảnh cũ (full-scene lớn) `d0=30` từng tốt nhất — chứng tỏ tham số phụ thuộc đặc tính dữ liệu, càng phải chốt trên đúng tập Dev sẽ triển khai. |
+<<<<<<< HEAD
 | `clip_limit` | 1.0 → 0.3659 | 2.0 → 0.3762 | **4.0 → 0.4138** | Tăng giới hạn khuếch đại tương phản cục bộ có thể tăng tương phản cục bộ; Eta tăng không chứng minh ký tự được tách đúng. Cần kiểm tra nhiễu và OCR. |
+=======
+| `clip_limit` | 1.0 → 0.3659 | 2.0 → 0.3762 | **4.0 → 0.4138** | Tăng giới hạn khuếch đại tương phản cục bộ giúp ký tự vùng tối tách khỏi nền rõ hơn (vd ảnh nhẹ `kaggle_dev_car_183.jpg`: eta 0.075 → 0.384 → 0.531, ký tự từ vỡ vụn thành liền nét — xem ảnh so sánh `sweep_clip_limit_*_car_183`). Đánh đổi: `fg_ratio` và `n_cc` tăng theo (nhiễu nền cũng bị khuếch đại), nhưng vùng ký tự vẫn tách tốt. Lưu ý: tác dụng của `clip_limit` phụ thuộc kích thước ảnh — với ảnh crop rất nhỏ (vd `car_200`: 53×142, mỗi ô CLAHE chỉ ~100 pixel nên histogram hiếm khi chạm ngưỡng cắt) thì 3 giá trị cho đầu ra gần như nhau; hiệu quả thể hiện rõ trên ảnh lớn hơn. |
+>>>>>>> 39bf3ff (feat(tv4): them E2.ipynb, minh hoa clip bang car_183)
 | `block_size` | 11 → 0.3390 | 19 → 0.3762 | **31 → 0.4044** | Cửa sổ quá nhỏ (11) nhạy nhiễu cục bộ, nét ký tự bị vỡ vụn; cửa sổ lớn (31) ước lượng nền ổn định hơn, tiến gần ngưỡng toàn cục nhưng vẫn giữ tính thích nghi theo vùng. |
 
 **Tham số chốt (trên Dev):** `d0=10, γl=0.5, γh=1.5, clip_limit=4.0,
