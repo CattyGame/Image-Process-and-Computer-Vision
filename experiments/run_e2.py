@@ -93,7 +93,7 @@ def load_dev():
             filename = row["filename"].strip()
             path = os.path.join(BASE, row["image_path"].strip())
 
-            img = cv2.imread(path)
+            img = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
 
             if img is None:
                 raise RuntimeError(f"Cannot read image: {path}")
